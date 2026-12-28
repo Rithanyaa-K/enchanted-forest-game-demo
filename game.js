@@ -338,6 +338,67 @@ const PHASES = [
     lantern: { x: 2540, y: GROUND_Y - 76, w: 44, h: 76 },
     guideMode: "none",
   },
+  {
+    id: 10,
+    levelName: "Level 2 · Shadowwood Maze",
+    title: "Phase 10: Mirror Reflection",
+    completeTitle: "Hidden Crystal Activated",
+    itemLabel: "Forest Sparks",
+    itemType: "spark",
+    requireAllItems: false,
+    platforms: [
+      { x: 0, y: GROUND_Y, w: 2800, h: 200 },
+      { x: 560, y: GROUND_Y - 110, w: 200, h: 20 },
+      { x: 1220, y: GROUND_Y - 140, w: 200, h: 20 },
+    ],
+    items: [
+      { x: 660, y: GROUND_Y - 155 },
+      { x: 1320, y: GROUND_Y - 185 },
+      { x: 1960, y: GROUND_Y - 60 },
+    ],
+    emitter: { x: 220, y: GROUND_Y - 155 },
+    mirrors: [
+      { x: 660, y: GROUND_Y - 155, angleIndex: 0, targetAngle: 1 },
+      { x: 1320, y: GROUND_Y - 185, angleIndex: 2, targetAngle: 1 },
+    ],
+    targetCrystal: { x: 1760, y: GROUND_Y - 55 },
+    obstacles: [],
+    lantern: { x: 2540, y: GROUND_Y - 76, w: 44, h: 76 },
+    guideMode: "none",
+  },
+  {
+    id: 11,
+    levelName: "Level 2 · Shadowwood Maze",
+    title: "Phase 11: Moonstone Puzzle",
+    completeTitle: "Magical Passage Unlocked",
+    itemLabel: "Forest Sparks",
+    itemType: "spark",
+    requireAllItems: false,
+    platforms: [
+      { x: 0, y: GROUND_Y, w: 1220, h: 200 },
+      { x: 360, y: GROUND_Y - 95, w: 180, h: 20 },
+      { x: 820, y: GROUND_Y - 125, w: 180, h: 20 },
+      // Mysterious magical passage unlocked by Moonstones
+      { x: 1300, y: GROUND_Y - 40, w: 160, h: 20, unlockedByStones: true },
+      { x: 1540, y: GROUND_Y - 90, w: 160, h: 20, unlockedByStones: true },
+      { x: 1780, y: GROUND_Y - 40, w: 160, h: 20, unlockedByStones: true },
+      { x: 2020, y: GROUND_Y, w: 780, h: 200 },
+    ],
+    items: [
+      { x: 450, y: GROUND_Y - 140 },
+      { x: 910, y: GROUND_Y - 170 },
+      { x: 1620, y: GROUND_Y - 135 },
+    ],
+    stones: [
+      { x: 220, y: GROUND_Y - 46, order: 1 },
+      { x: 910, y: GROUND_Y - 171, order: 2 },
+      { x: 450, y: GROUND_Y - 141, order: 3 },
+      { x: 1080, y: GROUND_Y - 46, order: 4 },
+    ],
+    obstacles: [],
+    lantern: { x: 2520, y: GROUND_Y - 76, w: 44, h: 76 },
+    guideMode: "none",
+  },
 ];
 
 // Active phase runtime data
@@ -345,6 +406,8 @@ let activeItems = [];
 let activeStones = [];
 let activeSymbols = [];
 let activeShadows = [];
+let activeMirrors = [];
+let crystalActivated = false;
 let nextStoneOrder = 1;
 let stonesSolved = false;
 let stoneErrorFlash = 0;
@@ -419,6 +482,8 @@ function loadPhase(index) {
   activeStones = (phase.stones || []).map((s) => ({ ...s, activated: false }));
   activeSymbols = (phase.symbols || []).map((s) => ({ ...s, activated: false }));
   activeShadows = (phase.shadows || []).map((s) => ({ ...s }));
+  activeMirrors = (phase.mirrors || []).map((m) => ({ ...m }));
+  crystalActivated = !phase.targetCrystal;
   nextStoneOrder = 1;
   stonesSolved = activeStones.length === 0;
   stoneErrorFlash = 0;
@@ -612,8 +677,20 @@ function update() {
         break;
       }
     }
+    for (const m of activeMirrors) {
+      const dist = Math.hypot(player.x + player.w / 2 - m.x, player.y + player.h / 2 - m.y);
+      if (dist < 56) {
+        m.angleIndex = (m.angleIndex + 1) % 4;
+        break;
+      }
+    }
   }
   eKeyWasDown = eDown;
+
+  // Check Mirror Reflection beam alignment (Phase 10)
+  if (phase.targetCrystal && activeMirrors.length > 0) {
+    crystalActivated = activeMirrors.every((m) => m.angleIndex === m.targetAngle);
+  }
 
   // Hidden Light Source discovery (Phase 8)
   if (phase.lightSource && !lightFound) {
@@ -691,7 +768,10 @@ function update() {
   // Lantern goal
   const lantern = phase.lantern;
   const symbolsUnlocked = activeSymbols.length === 0 || activeSymbols.every((s) => s.activated);
-  const lanternUnlocked = (!phase.requireAllItems || collectedCount === activeItems.length) && symbolsUnlocked;
+  const lanternUnlocked =
+    (!phase.requireAllItems || collectedCount === activeItems.length) &&
+    symbolsUnlocked &&
+    crystalActivated;
   if (
     lanternUnlocked &&
     player.x + player.w > lantern.x - 10 &&
@@ -928,11 +1008,72 @@ function draw() {
     ctx.fillRect(eyeX, sh.y + 12, 5, 5);
   }
 
+  // Mirror Reflection (Phase 10)
+  if (phase.emitter && activeMirrors.length > 0) {
+    const em = phase.emitter;
+    const m0 = activeMirrors[0];
+    const m1 = activeMirrors[1];
+
+    ctx.strokeStyle = "rgba(158, 245, 255, 0.75)";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(em.x, em.y);
+    ctx.lineTo(m0.x, m0.y);
+    if (m0.angleIndex === m0.targetAngle) {
+      ctx.lineTo(m1.x, m1.y);
+      if (m1.angleIndex === m1.targetAngle && phase.targetCrystal) {
+        ctx.lineTo(phase.targetCrystal.x, phase.targetCrystal.y);
+      }
+    }
+    ctx.stroke();
+
+    // Emitter orb
+    ctx.fillStyle = "#9ef5ff";
+    ctx.beginPath();
+    ctx.arc(em.x, em.y, 10, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Mirrors
+    for (const m of activeMirrors) {
+      const ang = (m.angleIndex * Math.PI) / 4;
+      ctx.save();
+      ctx.translate(m.x, m.y);
+      ctx.rotate(ang);
+      ctx.fillStyle = m.angleIndex === m.targetAngle ? "#6ef3d6" : "#ffd479";
+      ctx.fillRect(-18, -4, 36, 8);
+      ctx.restore();
+
+      const dist = Math.hypot(player.x + player.w / 2 - m.x, player.y + player.h / 2 - m.y);
+      if (dist < 56) {
+        ctx.fillStyle = "#e8f7f3";
+        ctx.font = "600 12px Segoe UI, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("Press E to rotate", m.x, m.y - 26);
+      }
+    }
+
+    // Target Hidden Crystal
+    if (phase.targetCrystal) {
+      const tc = phase.targetCrystal;
+      ctx.fillStyle = crystalActivated ? "#6ef3d6" : "#3a5559";
+      ctx.beginPath();
+      ctx.moveTo(tc.x, tc.y - 16);
+      ctx.lineTo(tc.x + 12, tc.y);
+      ctx.lineTo(tc.x, tc.y + 16);
+      ctx.lineTo(tc.x - 12, tc.y);
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
+
   // Ancient Lantern / Forest Gate
   const lantern = phase.lantern;
   const collectedCount = activeItems.filter((i) => i.collected).length;
   const symbolsUnlocked = activeSymbols.length === 0 || activeSymbols.every((s) => s.activated);
-  const lanternUnlocked = (!phase.requireAllItems || collectedCount === activeItems.length) && symbolsUnlocked;
+  const lanternUnlocked =
+    (!phase.requireAllItems || collectedCount === activeItems.length) &&
+    symbolsUnlocked &&
+    crystalActivated;
 
   if (lanternUnlocked) {
     const lGlow = ctx.createRadialGradient(
@@ -963,6 +1104,8 @@ function draw() {
     if (!symbolsUnlocked) {
       const rem = activeSymbols.filter((s) => !s.activated).length;
       ctx.fillText(`Activate ${rem} more symbol(s)`, lantern.x + 22, lantern.y - 12);
+    } else if (!crystalActivated) {
+      ctx.fillText("Align mirrors to activate crystal", lantern.x + 22, lantern.y - 12);
     } else {
       ctx.fillText(`Collect ${activeItems.length - collectedCount} more crystal(s)`, lantern.x + 22, lantern.y - 12);
     }
