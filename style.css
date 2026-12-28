@@ -275,6 +275,10 @@ html, body {
   font-weight: 600;
 }
 
+.level-col li.completed span {
+  color: var(--accent-cyan);
+}
+
 .level-col li.unlocked span {
   font-size: 11px;
   color: var(--accent-gold);

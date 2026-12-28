@@ -10,8 +10,10 @@ const scoreCountEl = document.getElementById("scoreCount");
 const timerCountEl = document.getElementById("timerCount");
 const sparkCountEl = document.getElementById("sparkCount");
 const sparkTotalEl = document.getElementById("sparkTotal");
-const levelBadgeEl = document.querySelector(".level-badge");
-const phaseTitleEl = document.querySelector(".phase-title");
+const levelBadgeEl = document.getElementById("levelBadge");
+const phaseTitleEl = document.getElementById("phaseTitle");
+const btnSound = document.getElementById("btnSound");
+const btnPause = document.getElementById("btnPause");
 const completeEyebrowEl = completeOverlay.querySelector(".eyebrow");
 const completeHeadingEl = completeOverlay.querySelector("h2");
 const completeStatsEl = document.getElementById("completeStats");
@@ -41,6 +43,40 @@ window.addEventListener("keydown", (e) => {
 window.addEventListener("keyup", (e) => {
   keys[e.code] = false;
 });
+
+// Save System (safely handles old save data)
+const SAVE_KEY = "enchanted_forest_save_v2";
+let saveData = {
+  highestUnlockedPhase: 1,
+  completedPhases: [],
+  bestScores: {},
+  soundEnabled: true,
+};
+
+function loadSave() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === "object") {
+        saveData.highestUnlockedPhase = Math.max(1, Math.min(20, Number(parsed.highestUnlockedPhase) || 1));
+        saveData.completedPhases = Array.isArray(parsed.completedPhases) ? parsed.completedPhases : [];
+        saveData.bestScores = parsed.bestScores && typeof parsed.bestScores === "object" ? parsed.bestScores : {};
+        if (typeof parsed.soundEnabled === "boolean") saveData.soundEnabled = parsed.soundEnabled;
+      }
+    }
+  } catch (_) {}
+  btnSound.textContent = `Sound: ${saveData.soundEnabled ? "On" : "Off"}`;
+}
+
+function writeSave() {
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify(saveData));
+  } catch (_) {}
+}
+
+let isPaused = false;
+loadSave();
 
 // World constants
 const WORLD_WIDTH = 2800;
@@ -730,10 +766,47 @@ const bgTrees = Array.from({ length: 28 }, (_, i) => ({
   layer: i % 2,
 }));
 
+function renderPhasesMenu() {
+  const lists = [
+    { el: document.getElementById("level1List"), min: 1, max: 7 },
+    { el: document.getElementById("level2List"), min: 8, max: 14 },
+    { el: document.getElementById("level3List"), min: 15, max: 20 },
+  ];
+  for (const group of lists) {
+    if (!group.el) continue;
+    group.el.innerHTML = "";
+    PHASES.filter((p) => p.id >= group.min && p.id <= group.max).forEach((p) => {
+      const idx = p.id - 1;
+      const unlocked = p.id <= saveData.highestUnlockedPhase;
+      const completed = saveData.completedPhases.includes(p.id);
+      const li = document.createElement("li");
+      li.className = unlocked ? "unlocked" : "locked";
+      if (completed) li.classList.add("completed");
+      if (idx === currentPhaseIndex) li.classList.add("active");
+      const shortTitle = p.title.replace(/^Phase \d+[:–-]\s*/, "");
+      const statusText = completed ? "Completed" : unlocked ? "Unlocked" : "Locked";
+      li.innerHTML = `${p.id}. ${shortTitle} <span>${statusText}</span>`;
+      if (unlocked) {
+        li.addEventListener("click", () => {
+          loadPhase(idx);
+          mapOverlay.classList.remove("active");
+          startOverlay.classList.remove("active");
+          gameStarted = true;
+        });
+      }
+      group.el.appendChild(li);
+    });
+  }
+}
+
 function loadPhase(index) {
+  if (index < 0 || index >= PHASES.length) return;
+  if (PHASES[index].id > saveData.highestUnlockedPhase) return;
   currentPhaseIndex = index;
+  isPaused = false;
+  btnPause.textContent = "Pause";
   const phase = PHASES[currentPhaseIndex];
-  levelBadgeEl.textContent = phase.levelName || "Level 1 · Whispering Woods";
+  levelBadgeEl.textContent = `${phase.levelName || "Level 1 – The Whispering Forest"} · Phase ${phase.id} / 20`;
   phaseTitleEl.textContent = phase.title;
 
   player.x = 120;
@@ -773,10 +846,8 @@ function loadPhase(index) {
   sparkTotalEl.textContent = activeItems.length;
   sparkCountEl.textContent = "0";
 
-  // Update active state in Phases modal
-  document.querySelectorAll(".level-col li[data-phase]").forEach((li) => {
-    li.classList.toggle("active", Number(li.dataset.phase) === currentPhaseIndex);
-  });
+  // Update Phases modal
+  renderPhasesMenu();
 
   completeOverlay.classList.remove("active");
   loseOverlay.classList.remove("active");
@@ -825,7 +896,20 @@ btnNextPhase.addEventListener("click", () => {
   }
 });
 
+btnSound.addEventListener("click", () => {
+  saveData.soundEnabled = !saveData.soundEnabled;
+  btnSound.textContent = `Sound: ${saveData.soundEnabled ? "On" : "Off"}`;
+  writeSave();
+});
+
+btnPause.addEventListener("click", () => {
+  if (!gameStarted || phaseComplete || phaseFailed) return;
+  isPaused = !isPaused;
+  btnPause.textContent = isPaused ? "Resume" : "Pause";
+});
+
 document.getElementById("btnMap").addEventListener("click", () => {
+  renderPhasesMenu();
   mapOverlay.classList.add("active");
 });
 
@@ -873,7 +957,7 @@ function update() {
     vp.alpha *= 0.98;
   }
 
-  if (!gameStarted || phaseComplete || phaseFailed || mapOverlay.classList.contains("active")) return;
+  if (!gameStarted || isPaused || phaseComplete || phaseFailed || mapOverlay.classList.contains("active")) return;
 
   const phase = PHASES[currentPhaseIndex];
   if (phase.timeLimit) {
@@ -1110,6 +1194,15 @@ function update() {
     phaseComplete = true;
     score += 250;
     scoreCountEl.textContent = score;
+    if (!saveData.completedPhases.includes(phase.id)) {
+      saveData.completedPhases.push(phase.id);
+    }
+    if (phase.id < 20 && saveData.highestUnlockedPhase < phase.id + 1) {
+      saveData.highestUnlockedPhase = phase.id + 1;
+    }
+    saveData.bestScores[phase.id] = Math.max(saveData.bestScores[phase.id] || 0, score);
+    writeSave();
+    renderPhasesMenu();
     if (phase.isFinalShrine) {
       for (let i = 0; i < 80; i++) {
         const ang = Math.random() * Math.PI * 2;

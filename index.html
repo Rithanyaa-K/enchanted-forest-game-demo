@@ -13,8 +13,8 @@
     <!-- Top HUD -->
     <header id="hud">
       <div class="hud-left">
-        <span class="level-badge">Level 1 · Whispering Woods</span>
-        <h1 class="phase-title">Phase 1: First Spark</h1>
+        <span class="level-badge" id="levelBadge">Level 1 – The Whispering Forest · Phase 1 / 20</span>
+        <h1 class="phase-title" id="phaseTitle">Phase 1 – First Magical Light</h1>
       </div>
       <div class="hud-right">
         <div class="spark-counter" title="Health">
@@ -33,6 +33,8 @@
           <span class="spark-dot"></span>
           <span id="sparkCount">0</span> / <span id="sparkTotal">5</span>
         </div>
+        <button id="btnSound" class="hud-btn" title="Toggle Sound">Sound: On</button>
+        <button id="btnPause" class="hud-btn" title="Pause / Resume">Pause</button>
         <button id="btnMap" class="hud-btn" title="View 3 Levels & 20 Phases">Phases</button>
         <button id="btnRestart" class="hud-btn" title="Restart Phase">Restart</button>
       </div>
@@ -89,44 +91,21 @@
           </div>
           <button id="btnCloseMap" class="hud-btn">Close</button>
         </div>
-        <div class="levels-grid">
+        <div class="levels-grid" id="levelsGrid">
           <div class="level-col">
-            <h3>Level 1 – Whispering Woods</h3>
-            <p class="level-range">Phases 1–6</p>
-            <ul>
-              <li class="unlocked active" data-phase="0">1. First Spark <span>Playable</span></li>
-              <li class="unlocked" data-phase="1">2. Firefly Trail <span>Playable</span></li>
-              <li class="unlocked" data-phase="2">3. Crystal Collection <span>Playable</span></li>
-              <li class="unlocked" data-phase="3">4. Whispering Stones <span>Playable</span></li>
-              <li class="unlocked" data-phase="4">5. Vine Escape <span>Playable</span></li>
-              <li class="unlocked" data-phase="5">6. Forest Gate <span>Playable</span></li>
-            </ul>
+            <h3>Level 1 – The Whispering Forest</h3>
+            <p class="level-range">Phases 1–7</p>
+            <ul id="level1List"></ul>
           </div>
           <div class="level-col">
-            <h3>Level 2 – Shadowwood Maze</h3>
-            <p class="level-range">Phases 7–13</p>
-            <ul>
-              <li class="unlocked" data-phase="6">7. Shadow Arrival <span>Playable</span></li>
-              <li class="unlocked" data-phase="7">8. Lost Light <span>Playable</span></li>
-              <li class="unlocked" data-phase="8">9. Twisted Roots <span>Playable</span></li>
-              <li class="unlocked" data-phase="9">10. Mirror Reflection <span>Playable</span></li>
-              <li class="unlocked" data-phase="10">11. Moonstone Puzzle <span>Playable</span></li>
-              <li class="unlocked" data-phase="11">12. Phantom Chase <span>Playable</span></li>
-              <li class="unlocked" data-phase="12">13. Ancient Bridge <span>Playable</span></li>
-            </ul>
+            <h3>Level 2 – The Forgotten Kingdom</h3>
+            <p class="level-range">Phases 8–14</p>
+            <ul id="level2List"></ul>
           </div>
           <div class="level-col">
-            <h3>Level 3 – Sacred Shrine</h3>
-            <p class="level-range">Phases 14–20</p>
-            <ul>
-              <li class="unlocked" data-phase="13">14. Sacred Entrance <span>Playable</span></li>
-              <li class="unlocked" data-phase="14">15. Crystal Guardians <span>Playable</span></li>
-              <li class="unlocked" data-phase="15">16. Elemental Lights <span>Playable</span></li>
-              <li class="unlocked" data-phase="16">17. Celestial Path <span>Playable</span></li>
-              <li class="unlocked" data-phase="17">18. Guardian's Trial <span>Playable</span></li>
-              <li class="unlocked" data-phase="18">19. Sacred Alignment <span>Playable</span></li>
-              <li class="unlocked" data-phase="19">20. Shrine Awakening <span>Playable</span></li>
-            </ul>
+            <h3>Level 3 – The Sacred Hidden Shrine</h3>
+            <p class="level-range">Phases 15–20</p>
+            <ul id="level3List"></ul>
           </div>
         </div>
       </div>
