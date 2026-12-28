@@ -7,111 +7,93 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div id="game-container">
-    <canvas id="gameCanvas"></canvas>
-
-    <!-- Top HUD -->
+  <div id="game-wrapper">
     <header id="hud">
       <div class="hud-left">
         <span class="level-badge" id="levelBadge">Level 1: Forest Awakening · Phase 1 / 20</span>
         <h1 class="phase-title" id="phaseTitle">Phase 1 – First Light</h1>
+        <p class="objective-text" id="objectiveText">Follow 3 glowing magical lights to the checkpoint.</p>
       </div>
       <div class="hud-right">
-        <div class="spark-counter" title="Health">
-          <span class="heart-icon">♥</span>
-          <span id="healthCount">3</span>
-        </div>
-        <div class="spark-counter" title="Score">
-          <span>★</span>
-          <span id="scoreCount">0</span>
-        </div>
-        <div class="spark-counter" title="Timer">
-          <span>⏱</span>
-          <span id="timerCount">0s</span>
-        </div>
-        <div class="spark-counter" title="Collectibles">
-          <span class="spark-dot"></span>
-          <span id="sparkCount">0</span> / <span id="sparkTotal">3</span>
-        </div>
-        <button id="btnSound" class="hud-btn" title="Toggle Sound">Sound: On</button>
-        <button id="btnPause" class="hud-btn" title="Pause / Resume">Pause</button>
-        <button id="btnMap" class="hud-btn" title="View 3 Levels & 20 Phases">Phases</button>
-        <button id="btnRestart" class="hud-btn" title="Restart Phase">Restart</button>
+        <div class="pill" title="Health"><span class="heart">♥</span> <span id="healthCount">3</span></div>
+        <div class="pill" title="Score">★ <span id="scoreCount">0</span></div>
+        <div class="pill" title="Timer">⏱ <span id="timerCount">0s</span></div>
+        <div class="pill" title="Progress"><span class="dot"></span> <span id="progressCount">0 / 3</span></div>
+        <button id="btnMute" class="hud-btn">Sound: On</button>
+        <button id="btnPause" class="hud-btn">Pause</button>
+        <button id="btnPhases" class="hud-btn">Phases</button>
+        <button id="btnRestart" class="hud-btn">Restart</button>
       </div>
     </header>
 
-    <!-- Title / Start Overlay -->
-    <div id="startOverlay" class="overlay active">
-      <div class="overlay-card">
-        <p class="eyebrow">3 Levels · 20 Unique Phases</p>
-        <h2>Enchanted Forest</h2>
-        <p class="subtitle">Level 1: Forest Awakening · Phase 1 – First Light</p>
-        <p class="desc">
-          Awaken in the twilight canopy. Follow glowing magical lights, overcome
-          forest trials, and awaken the Hidden Ancient Shrine.
-        </p>
-        <button id="btnStart" class="primary-btn">Enter the Woods</button>
-      </div>
-    </div>
+    <main id="canvas-stage">
+      <canvas id="gameCanvas" width="1000" height="600"></canvas>
 
-    <!-- Phase Complete Overlay -->
-    <div id="completeOverlay" class="overlay">
-      <div class="overlay-card">
-        <p class="eyebrow">Phase 1 Complete</p>
-        <h2>First Light Awakened</h2>
-        <p class="desc" id="completeStats">You reached the checkpoint.</p>
-        <div class="overlay-actions">
-          <button id="btnReplay" class="secondary-btn">Play Again</button>
-          <button id="btnNextPhase" class="primary-btn">Next Phase</button>
-          <button id="btnOpenMapFromComplete" class="secondary-btn">View All 20 Phases</button>
+      <div id="startOverlay" class="overlay active">
+        <div class="card">
+          <p class="eyebrow">3 Levels · 20 Unique Phases</p>
+          <h2>Enchanted Forest</h2>
+          <p class="subtitle">Level 1: Forest Awakening · Phase 1 – First Light</p>
+          <p class="desc">Use <strong>WASD</strong> or <strong>Arrow Keys</strong> to explore the Enchanted Forest, solve ancient puzzles, avoid shadow creatures, and awaken the Hidden Ancient Shrine.</p>
+          <button id="btnStart" class="primary-btn">Enter the Woods</button>
         </div>
       </div>
-    </div>
 
-    <!-- Game Over Overlay -->
-    <div id="loseOverlay" class="overlay">
-      <div class="overlay-card">
-        <p class="eyebrow">Forest Trial Failed</p>
-        <h2>Phase Failed</h2>
-        <p class="desc" id="loseReason">You ran out of health. Gather your strength and try again.</p>
-        <div class="overlay-actions">
-          <button id="btnRetryLose" class="primary-btn">Try Again</button>
-          <button id="btnOpenMapFromLose" class="secondary-btn">View All 20 Phases</button>
+      <div id="completeOverlay" class="overlay">
+        <div class="card">
+          <p class="eyebrow" id="completeEyebrow">Phase Complete</p>
+          <h2 id="completeTitle">Checkpoint Reached</h2>
+          <p class="desc" id="completeStats">Score: 0</p>
+          <div class="actions">
+            <button id="btnReplay" class="secondary-btn">Play Again</button>
+            <button id="btnNextPhase" class="primary-btn">Next Phase</button>
+            <button id="btnMapFromWin" class="secondary-btn">All 20 Phases</button>
+          </div>
         </div>
       </div>
-    </div>
 
-    <!-- 3 Levels / 20 Phases Roadmap Modal -->
-    <div id="mapOverlay" class="overlay">
-      <div class="overlay-card map-card">
-        <div class="map-header">
-          <div>
-            <p class="eyebrow">Enchanted Forest</p>
-            <h2>3 Levels · 20 Unique Phases</h2>
-          </div>
-          <button id="btnCloseMap" class="hud-btn">Close</button>
-        </div>
-        <div class="levels-grid" id="levelsGrid">
-          <div class="level-col">
-            <h3>Level 1: Forest Awakening</h3>
-            <p class="level-range">Phases 1–6</p>
-            <ul id="level1List"></ul>
-          </div>
-          <div class="level-col">
-            <h3>Level 2: Mystic Valley &amp; River</h3>
-            <p class="level-range">Phases 7–13</p>
-            <ul id="level2List"></ul>
-          </div>
-          <div class="level-col">
-            <h3>Level 3: The Hidden Shrine</h3>
-            <p class="level-range">Phases 14–20</p>
-            <ul id="level3List"></ul>
+      <div id="loseOverlay" class="overlay">
+        <div class="card">
+          <p class="eyebrow">Trial Failed</p>
+          <h2>Phase Failed</h2>
+          <p class="desc" id="loseReason">You ran out of health.</p>
+          <div class="actions">
+            <button id="btnRetry" class="primary-btn">Retry Phase</button>
+            <button id="btnMapFromLose" class="secondary-btn">All 20 Phases</button>
           </div>
         </div>
       </div>
-    </div>
+
+      <div id="mapOverlay" class="overlay">
+        <div class="card map-card">
+          <div class="map-head">
+            <div>
+              <p class="eyebrow">Enchanted Forest</p>
+              <h2>3 Levels · 20 Unique Phases</h2>
+            </div>
+            <button id="btnCloseMap" class="hud-btn">Close</button>
+          </div>
+          <div class="levels-grid">
+            <div class="level-col">
+              <h3>Level 1: Forest Awakening</h3>
+              <p class="range">Phases 1–6</p>
+              <ul id="level1List"></ul>
+            </div>
+            <div class="level-col">
+              <h3>Level 2: Mystic Valley &amp; River</h3>
+              <p class="range">Phases 7–13</p>
+              <ul id="level2List"></ul>
+            </div>
+            <div class="level-col">
+              <h3>Level 3: The Hidden Shrine</h3>
+              <p class="range">Phases 14–20</p>
+              <ul id="level3List"></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
   </div>
-
   <script src="game.js"></script>
 </body>
 </html>

@@ -1,0 +1,157 @@
+:root {
+  --bg: #050d10;
+  --panel: rgba(9, 22, 27, 0.9);
+  --border: rgba(110, 243, 214, 0.25);
+  --text: #e8f7f3;
+  --muted: #93b7b0;
+  --cyan: #6ef3d6;
+  --gold: #ffd479;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Segoe UI", system-ui, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  user-select: none;
+}
+
+#game-wrapper {
+  width: 100%;
+  max-width: 1040px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+#hud {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 16px;
+}
+
+.level-badge {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--cyan);
+}
+
+.phase-title { font-size: 18px; font-weight: 600; }
+.objective-text { font-size: 12px; color: var(--gold); margin-top: 2px; }
+
+.hud-right {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(6, 16, 20, 0.8);
+  border: 1px solid var(--border);
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.heart { color: #ff6b8b; }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 8px var(--gold); }
+
+.hud-btn {
+  background: rgba(14, 34, 40, 0.9);
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.hud-btn:hover { border-color: var(--cyan); }
+
+#canvas-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1000 / 600;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.6);
+}
+
+#gameCanvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(4, 10, 14, 0.78);
+  backdrop-filter: blur(5px);
+  padding: 16px;
+  z-index: 10;
+}
+.overlay.active { display: flex; }
+
+.card {
+  max-width: 480px;
+  width: 100%;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 26px;
+  text-align: center;
+}
+
+.eyebrow { font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--gold); margin-bottom: 6px; }
+.card h2 { font-size: 26px; margin-bottom: 6px; }
+.subtitle { color: var(--cyan); font-size: 13px; margin-bottom: 12px; }
+.desc { color: var(--muted); font-size: 14px; line-height: 1.5; margin-bottom: 20px; }
+
+.actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+.primary-btn, .secondary-btn {
+  padding: 10px 20px;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+}
+.primary-btn { background: linear-gradient(135deg, var(--cyan), #3cc7a8); color: #041418; }
+.secondary-btn { background: rgba(255, 255, 255, 0.08); color: var(--text); border: 1px solid var(--border); }
+
+.map-card { max-width: 880px; text-align: left; max-height: 92%; overflow-y: auto; }
+.map-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
+.levels-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.level-col { background: rgba(5, 14, 18, 0.75); border: 1px solid rgba(110, 243, 214, 0.15); border-radius: 10px; padding: 12px; }
+.level-col h3 { font-size: 14px; color: var(--cyan); }
+.range { font-size: 11px; color: var(--muted); margin-bottom: 8px; }
+.level-col ul { list-style: none; display: flex; flex-direction: column; gap: 5px; font-size: 12px; }
+.level-col li { padding: 5px 8px; border-radius: 6px; display: flex; justify-content: space-between; }
+.level-col li.unlocked { cursor: pointer; background: rgba(255, 255, 255, 0.04); }
+.level-col li.unlocked:hover { background: rgba(110, 243, 214, 0.12); }
+.level-col li.unlocked.active { background: rgba(110, 243, 214, 0.18); border: 1px solid rgba(110, 243, 214, 0.4); font-weight: 600; }
+.level-col li.completed span { color: var(--cyan); }
+.level-col li.locked { color: rgba(147, 183, 176, 0.45); }
