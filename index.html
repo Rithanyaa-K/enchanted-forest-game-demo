@@ -17,7 +17,19 @@
         <h1 class="phase-title">Phase 1: First Spark</h1>
       </div>
       <div class="hud-right">
-        <div class="spark-counter" title="Forest Sparks Collected">
+        <div class="spark-counter" title="Health">
+          <span class="heart-icon">♥</span>
+          <span id="healthCount">3</span>
+        </div>
+        <div class="spark-counter" title="Score">
+          <span>★</span>
+          <span id="scoreCount">0</span>
+        </div>
+        <div class="spark-counter" title="Timer">
+          <span>⏱</span>
+          <span id="timerCount">0s</span>
+        </div>
+        <div class="spark-counter" title="Collectibles">
           <span class="spark-dot"></span>
           <span id="sparkCount">0</span> / <span id="sparkTotal">5</span>
         </div>
@@ -54,6 +66,19 @@
       </div>
     </div>
 
+    <!-- Game Over Overlay -->
+    <div id="loseOverlay" class="overlay">
+      <div class="overlay-card">
+        <p class="eyebrow">Shadowwood Claimed You</p>
+        <h2>Phase Failed</h2>
+        <p class="desc" id="loseReason">You ran out of health. Gather your strength and try again.</p>
+        <div class="overlay-actions">
+          <button id="btnRetryLose" class="primary-btn">Try Again</button>
+          <button id="btnOpenMapFromLose" class="secondary-btn">View All 20 Phases</button>
+        </div>
+      </div>
+    </div>
+
     <!-- 3 Levels / 20 Phases Roadmap Modal -->
     <div id="mapOverlay" class="overlay">
       <div class="overlay-card map-card">
@@ -86,21 +111,21 @@
               <li class="unlocked" data-phase="8">9. Twisted Roots <span>Playable</span></li>
               <li class="unlocked" data-phase="9">10. Mirror Reflection <span>Playable</span></li>
               <li class="unlocked" data-phase="10">11. Moonstone Puzzle <span>Playable</span></li>
-              <li class="locked">12. Mire of Mirrors</li>
-              <li class="locked">13. Marsh Shrine</li>
+              <li class="unlocked" data-phase="11">12. Phantom Chase <span>Playable</span></li>
+              <li class="unlocked" data-phase="12">13. Ancient Bridge <span>Playable</span></li>
             </ul>
           </div>
           <div class="level-col">
-            <h3>Level 3 – Starlight Canopy</h3>
+            <h3>Level 3 – Sacred Shrine</h3>
             <p class="level-range">Phases 14–20</p>
             <ul>
-              <li class="locked">14. Ascending Boughs</li>
-              <li class="locked">15. Windborne Spores</li>
-              <li class="locked">16. Astral Bridges</li>
-              <li class="locked">17.Moonpetal Spire</li>
-              <li class="locked">18. Eclipse Ridge</li>
-              <li class="locked">19. Heart of the Canopy</li>
-              <li class="locked">20. Crown of First Light</li>
+              <li class="unlocked" data-phase="13">14. Sacred Entrance <span>Playable</span></li>
+              <li class="unlocked" data-phase="14">15. Crystal Guardians <span>Playable</span></li>
+              <li class="unlocked" data-phase="15">16. Elemental Lights <span>Playable</span></li>
+              <li class="unlocked" data-phase="16">17. Celestial Path <span>Playable</span></li>
+              <li class="unlocked" data-phase="17">18. Guardian's Trial <span>Playable</span></li>
+              <li class="unlocked" data-phase="18">19. Sacred Alignment <span>Playable</span></li>
+              <li class="unlocked" data-phase="19">20. Shrine Awakening <span>Playable</span></li>
             </ul>
           </div>
         </div>

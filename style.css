@@ -96,6 +96,11 @@ html, body {
   box-shadow: 0 0 10px var(--accent-gold);
 }
 
+.heart-icon {
+  color: #ff6b8b;
+  text-shadow: 0 0 8px rgba(255, 107, 139, 0.7);
+}
+
 .hud-btn {
   background: var(--panel-bg);
   color: var(--text-main);
