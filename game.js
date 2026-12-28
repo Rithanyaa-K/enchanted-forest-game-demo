@@ -279,6 +279,65 @@ const PHASES = [
     lantern: { x: 2540, y: GROUND_Y - 76, w: 44, h: 76 },
     guideMode: "wisp",
   },
+  {
+    id: 8,
+    levelName: "Level 2 · Shadowwood Maze",
+    title: "Phase 8: Lost Light",
+    completeTitle: "Lost Light Found",
+    itemLabel: "Forest Sparks",
+    itemType: "spark",
+    requireAllItems: false,
+    darkness: true,
+    lightSource: { x: 760, y: GROUND_Y - 125 },
+    platforms: [
+      { x: 0, y: GROUND_Y, w: 960, h: 200 },
+      { x: 660, y: GROUND_Y - 85, w: 200, h: 20 },
+      // Correct path revealed by the hidden light source
+      { x: 1020, y: GROUND_Y - 60, w: 200, h: 20, revealedByLight: true },
+      { x: 1300, y: GROUND_Y - 120, w: 200, h: 20, revealedByLight: true },
+      { x: 1580, y: GROUND_Y - 70, w: 200, h: 20, revealedByLight: true },
+      { x: 1860, y: GROUND_Y, w: 940, h: 200 },
+    ],
+    items: [
+      { x: 1120, y: GROUND_Y - 105 },
+      { x: 1400, y: GROUND_Y - 165 },
+      { x: 1680, y: GROUND_Y - 115 },
+    ],
+    obstacles: [],
+    lantern: { x: 2520, y: GROUND_Y - 76, w: 44, h: 76 },
+    guideMode: "none",
+  },
+  {
+    id: 9,
+    levelName: "Level 2 · Shadowwood Maze",
+    title: "Phase 9: Twisted Roots",
+    completeTitle: "Navigated the Twisted Roots",
+    itemLabel: "Forest Sparks",
+    itemType: "spark",
+    requireAllItems: false,
+    platforms: [
+      { x: 0, y: GROUND_Y, w: 2800, h: 200 },
+      { x: 520, y: GROUND_Y - 90, w: 180, h: 20 },
+      { x: 1160, y: GROUND_Y - 110, w: 200, h: 20 },
+      { x: 1820, y: GROUND_Y - 95, w: 200, h: 20 },
+    ],
+    items: [
+      { x: 610, y: GROUND_Y - 135 },
+      { x: 1260, y: GROUND_Y - 155 },
+      { x: 1920, y: GROUND_Y - 140 },
+    ],
+    rotatingRoots: [
+      { x: 610, y: GROUND_Y - 150, len: 75, speed: 1.8, phase: 0 },
+      { x: 1260, y: GROUND_Y - 170, len: 80, speed: -2.1, phase: 1.2 },
+      { x: 1920, y: GROUND_Y - 155, len: 78, speed: 2.3, phase: 2.4 },
+    ],
+    obstacles: [
+      { x: 880, y: GROUND_Y - 22, w: 60, h: 22 },
+      { x: 1540, y: GROUND_Y - 22, w: 64, h: 22 },
+    ],
+    lantern: { x: 2540, y: GROUND_Y - 76, w: 44, h: 76 },
+    guideMode: "none",
+  },
 ];
 
 // Active phase runtime data
@@ -289,6 +348,7 @@ let activeShadows = [];
 let nextStoneOrder = 1;
 let stonesSolved = false;
 let stoneErrorFlash = 0;
+let lightFound = false;
 let eKeyWasDown = false;
 let wisp = { x: 240, y: GROUND_Y - 90, waypointIndex: 0, trail: [] };
 const wispWaypoints = [
@@ -362,6 +422,7 @@ function loadPhase(index) {
   nextStoneOrder = 1;
   stonesSolved = activeStones.length === 0;
   stoneErrorFlash = 0;
+  lightFound = !phase.lightSource;
 
   sparkTotalEl.textContent = activeItems.length;
   sparkCountEl.textContent = "0";
@@ -470,6 +531,7 @@ function update() {
   player.onGround = false;
   for (const p of phase.platforms) {
     if (p.unlockedByStones && !stonesSolved) continue;
+    if (p.revealedByLight && !lightFound) continue;
     if (
       player.x + player.w > p.x &&
       player.x < p.x + p.w &&
@@ -552,6 +614,30 @@ function update() {
     }
   }
   eKeyWasDown = eDown;
+
+  // Hidden Light Source discovery (Phase 8)
+  if (phase.lightSource && !lightFound) {
+    const dist = Math.hypot(
+      player.x + player.w / 2 - phase.lightSource.x,
+      player.y + player.h / 2 - phase.lightSource.y
+    );
+    if (dist < 40) {
+      lightFound = true;
+    }
+  }
+
+  // Rotating Tree Roots collision (Phase 9)
+  for (const r of phase.rotatingRoots || []) {
+    const angle = time * r.speed + r.phase;
+    const tipX = r.x + Math.cos(angle) * r.len;
+    const tipY = r.y + Math.sin(angle) * r.len;
+    const distToTip = Math.hypot(player.x + player.w / 2 - tipX, player.y + player.h / 2 - tipY);
+    if (distToTip < 28) {
+      hurtFlash = 1;
+      player.x = Math.max(80, player.x - 95);
+      player.vy = -7;
+    }
+  }
 
   // Shadow Creatures patrol & collision (Phase 7)
   for (const sh of activeShadows) {
@@ -647,8 +733,8 @@ function draw() {
 
   // Platforms
   for (const p of phase.platforms) {
-    if (p.unlockedByStones && !stonesSolved) {
-      ctx.strokeStyle = "rgba(110, 243, 214, 0.2)";
+    if ((p.unlockedByStones && !stonesSolved) || (p.revealedByLight && !lightFound)) {
+      ctx.strokeStyle = "rgba(110, 243, 214, 0.15)";
       ctx.setLineDash([6, 6]);
       ctx.strokeRect(p.x, p.y, p.w, p.h);
       ctx.setLineDash([]);
@@ -661,10 +747,41 @@ function draw() {
       ctx.fillRect(p.x, p.y, p.w, 6);
       continue;
     }
-    ctx.fillStyle = p.hiddenRoute || p.unlockedByStones ? "rgba(15, 42, 46, 0.85)" : "#0b1b1e";
+    ctx.fillStyle = p.hiddenRoute || p.unlockedByStones || p.revealedByLight ? "rgba(15, 42, 46, 0.85)" : "#0b1b1e";
     ctx.fillRect(p.x, p.y, p.w, p.h);
-    ctx.fillStyle = p.hiddenRoute || p.unlockedByStones ? "#35b89e" : "#1f5a52";
+    ctx.fillStyle = p.hiddenRoute || p.unlockedByStones || p.revealedByLight ? "#35b89e" : "#1f5a52";
     ctx.fillRect(p.x, p.y, p.w, 8);
+  }
+
+  // Hidden Light Source (Phase 8)
+  if (phase.lightSource && !lightFound) {
+    const ls = phase.lightSource;
+    const pulse = Math.sin(time * 4) * 5;
+    const lsGlow = ctx.createRadialGradient(ls.x, ls.y, 4, ls.x, ls.y, 40 + pulse);
+    lsGlow.addColorStop(0, "rgba(255, 245, 190, 0.95)");
+    lsGlow.addColorStop(1, "rgba(255, 212, 121, 0)");
+    ctx.fillStyle = lsGlow;
+    ctx.beginPath();
+    ctx.arc(ls.x, ls.y, 40 + pulse, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Rotating Tree Roots (Phase 9)
+  for (const r of phase.rotatingRoots || []) {
+    const angle = time * r.speed + r.phase;
+    const tipX = r.x + Math.cos(angle) * r.len;
+    const tipY = r.y + Math.sin(angle) * r.len;
+    ctx.strokeStyle = "#3b261d";
+    ctx.lineWidth = 10;
+    ctx.beginPath();
+    ctx.moveTo(r.x, r.y);
+    ctx.lineTo(tipX, tipY);
+    ctx.stroke();
+
+    ctx.fillStyle = "#ff6b6b";
+    ctx.beginPath();
+    ctx.arc(tipX, tipY, 8, 0, Math.PI * 2);
+    ctx.fill();
   }
 
   // Whispering Stones (Phase 4)
@@ -905,6 +1022,17 @@ function draw() {
   }
 
   ctx.restore();
+
+  // Darkness overlay (Phase 8 before finding the hidden light source)
+  if (phase.darkness && !lightFound) {
+    const px = player.x + player.w / 2 - camX;
+    const py = player.y + player.h / 2 - camY;
+    const darkGrad = ctx.createRadialGradient(px, py, 60, px, py, 210);
+    darkGrad.addColorStop(0, "rgba(4, 8, 12, 0)");
+    darkGrad.addColorStop(1, "rgba(4, 8, 12, 0.94)");
+    ctx.fillStyle = darkGrad;
+    ctx.fillRect(0, 0, width, height);
+  }
 }
 
 function loop() {
