@@ -254,6 +254,15 @@ html, body {
   align-items: center;
 }
 
+.level-col li.unlocked {
+  cursor: pointer;
+  color: var(--text-main);
+}
+
+.level-col li.unlocked:hover {
+  background: rgba(110, 243, 214, 0.08);
+}
+
 .level-col li.unlocked.active {
   background: rgba(110, 243, 214, 0.14);
   border: 1px solid rgba(110, 243, 214, 0.35);
