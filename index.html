@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Enchanted Forest — Level 1: Whispering Woods</title>
+  <title>Enchanted Forest — 3 Levels · 20 Phases</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -13,8 +13,8 @@
     <!-- Top HUD -->
     <header id="hud">
       <div class="hud-left">
-        <span class="level-badge" id="levelBadge">Level 1 – The Whispering Forest · Phase 1 / 20</span>
-        <h1 class="phase-title" id="phaseTitle">Phase 1 – First Magical Light</h1>
+        <span class="level-badge" id="levelBadge">Level 1: Forest Awakening · Phase 1 / 20</span>
+        <h1 class="phase-title" id="phaseTitle">Phase 1 – First Light</h1>
       </div>
       <div class="hud-right">
         <div class="spark-counter" title="Health">
@@ -31,7 +31,7 @@
         </div>
         <div class="spark-counter" title="Collectibles">
           <span class="spark-dot"></span>
-          <span id="sparkCount">0</span> / <span id="sparkTotal">5</span>
+          <span id="sparkCount">0</span> / <span id="sparkTotal">3</span>
         </div>
         <button id="btnSound" class="hud-btn" title="Toggle Sound">Sound: On</button>
         <button id="btnPause" class="hud-btn" title="Pause / Resume">Pause</button>
@@ -45,10 +45,10 @@
       <div class="overlay-card">
         <p class="eyebrow">3 Levels · 20 Unique Phases</p>
         <h2>Enchanted Forest</h2>
-        <p class="subtitle">Level 1 – Whispering Woods · Phase 1: First Spark</p>
+        <p class="subtitle">Level 1: Forest Awakening · Phase 1 – First Light</p>
         <p class="desc">
-          Awaken in the twilight canopy. Learn to move, leap across mossy roots,
-          and follow your first magical light through the Whispering Woods.
+          Awaken in the twilight canopy. Follow glowing magical lights, overcome
+          forest trials, and awaken the Hidden Ancient Shrine.
         </p>
         <button id="btnStart" class="primary-btn">Enter the Woods</button>
       </div>
@@ -58,8 +58,8 @@
     <div id="completeOverlay" class="overlay">
       <div class="overlay-card">
         <p class="eyebrow">Phase 1 Complete</p>
-        <h2>First Spark Awakened</h2>
-        <p class="desc" id="completeStats">You followed the magical light to the Ancient Lantern.</p>
+        <h2>First Light Awakened</h2>
+        <p class="desc" id="completeStats">You reached the checkpoint.</p>
         <div class="overlay-actions">
           <button id="btnReplay" class="secondary-btn">Play Again</button>
           <button id="btnNextPhase" class="primary-btn">Next Phase</button>
@@ -71,7 +71,7 @@
     <!-- Game Over Overlay -->
     <div id="loseOverlay" class="overlay">
       <div class="overlay-card">
-        <p class="eyebrow">Shadowwood Claimed You</p>
+        <p class="eyebrow">Forest Trial Failed</p>
         <h2>Phase Failed</h2>
         <p class="desc" id="loseReason">You ran out of health. Gather your strength and try again.</p>
         <div class="overlay-actions">
@@ -93,18 +93,18 @@
         </div>
         <div class="levels-grid" id="levelsGrid">
           <div class="level-col">
-            <h3>Level 1 – The Whispering Forest</h3>
-            <p class="level-range">Phases 1–7</p>
+            <h3>Level 1: Forest Awakening</h3>
+            <p class="level-range">Phases 1–6</p>
             <ul id="level1List"></ul>
           </div>
           <div class="level-col">
-            <h3>Level 2 – The Forgotten Kingdom</h3>
-            <p class="level-range">Phases 8–14</p>
+            <h3>Level 2: Mystic Valley &amp; River</h3>
+            <p class="level-range">Phases 7–13</p>
             <ul id="level2List"></ul>
           </div>
           <div class="level-col">
-            <h3>Level 3 – The Sacred Hidden Shrine</h3>
-            <p class="level-range">Phases 15–20</p>
+            <h3>Level 3: The Hidden Shrine</h3>
+            <p class="level-range">Phases 14–20</p>
             <ul id="level3List"></ul>
           </div>
         </div>
@@ -115,4 +115,3 @@
   <script src="game.js"></script>
 </body>
 </html>
-
