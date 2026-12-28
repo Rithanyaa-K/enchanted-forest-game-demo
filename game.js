@@ -3,7 +3,11 @@ const ctx = canvas.getContext("2d");
 
 const startOverlay = document.getElementById("startOverlay");
 const completeOverlay = document.getElementById("completeOverlay");
+const loseOverlay = document.getElementById("loseOverlay");
 const mapOverlay = document.getElementById("mapOverlay");
+const healthCountEl = document.getElementById("healthCount");
+const scoreCountEl = document.getElementById("scoreCount");
+const timerCountEl = document.getElementById("timerCount");
 const sparkCountEl = document.getElementById("sparkCount");
 const sparkTotalEl = document.getElementById("sparkTotal");
 const levelBadgeEl = document.querySelector(".level-badge");
@@ -11,6 +15,7 @@ const phaseTitleEl = document.querySelector(".phase-title");
 const completeEyebrowEl = completeOverlay.querySelector(".eyebrow");
 const completeHeadingEl = completeOverlay.querySelector("h2");
 const completeStatsEl = document.getElementById("completeStats");
+const loseReasonEl = document.getElementById("loseReason");
 const btnNextPhase = document.getElementById("btnNextPhase");
 
 let width = (canvas.width = window.innerWidth);
@@ -46,8 +51,14 @@ const GRAVITY = 0.58;
 let currentPhaseIndex = 0;
 let gameStarted = false;
 let phaseComplete = false;
+let phaseFailed = false;
 let time = 0;
+let phaseTimer = 0;
+let score = 0;
+let health = 3;
+let invulnTimer = 0;
 let hurtFlash = 0;
+let victoryParticles = [];
 
 const player = {
   x: 120,
@@ -399,6 +410,266 @@ const PHASES = [
     lantern: { x: 2520, y: GROUND_Y - 76, w: 44, h: 76 },
     guideMode: "none",
   },
+  {
+    id: 12,
+    levelName: "Level 2 · Shadowwood Maze",
+    title: "Phase 12: Phantom Chase",
+    completeTitle: "Escaped the Phantom",
+    itemLabel: "Magical Energy",
+    itemType: "spark",
+    requireAllItems: false,
+    phantom: { startX: -120, speed: 3.15 },
+    platforms: [
+      { x: 0, y: GROUND_Y, w: 920, h: 200 },
+      { x: 990, y: GROUND_Y - 45, w: 260, h: 245 },
+      { x: 1320, y: GROUND_Y - 90, w: 240, h: 290 },
+      { x: 1630, y: GROUND_Y, w: 1170, h: 200 },
+    ],
+    items: [
+      { x: 520, y: GROUND_Y - 50 },
+      { x: 1120, y: GROUND_Y - 95 },
+      { x: 1440, y: GROUND_Y - 140 },
+      { x: 2020, y: GROUND_Y - 50 },
+    ],
+    obstacles: [],
+    lantern: { x: 2540, y: GROUND_Y - 76, w: 44, h: 76 },
+    guideMode: "none",
+  },
+  {
+    id: 13,
+    levelName: "Level 2 · Shadowwood Maze",
+    title: "Phase 13: Ancient Bridge",
+    completeTitle: "Ancient Bridge Revealed",
+    itemLabel: "Forest Sparks",
+    itemType: "spark",
+    requireAllItems: false,
+    platforms: [
+      { x: 0, y: GROUND_Y, w: 1180, h: 200 },
+      { x: 340, y: GROUND_Y - 95, w: 180, h: 20 },
+      { x: 780, y: GROUND_Y - 125, w: 180, h: 20 },
+      { x: 1260, y: GROUND_Y - 25, w: 180, h: 20, unlockedByStones: true },
+      { x: 1510, y: GROUND_Y - 25, w: 180, h: 20, unlockedByStones: true },
+      { x: 1760, y: GROUND_Y - 25, w: 180, h: 20, unlockedByStones: true },
+      { x: 2010, y: GROUND_Y, w: 790, h: 200 },
+    ],
+    items: [
+      { x: 430, y: GROUND_Y - 140 },
+      { x: 870, y: GROUND_Y - 170 },
+      { x: 1600, y: GROUND_Y - 70 },
+    ],
+    stones: [
+      { x: 200, y: GROUND_Y - 46, order: 1 },
+      { x: 430, y: GROUND_Y - 141, order: 2 },
+      { x: 870, y: GROUND_Y - 171, order: 3 },
+      { x: 1080, y: GROUND_Y - 46, order: 4 },
+    ],
+    obstacles: [],
+    lantern: { x: 2520, y: GROUND_Y - 76, w: 44, h: 76 },
+    guideMode: "none",
+  },
+  {
+    id: 14,
+    levelName: "Level 3 · Sacred Shrine",
+    title: "Phase 14: Sacred Entrance",
+    completeTitle: "Sacred Shrine Discovered",
+    itemLabel: "Golden Lights",
+    itemType: "spark",
+    requireAllItems: false,
+    platforms: [
+      { x: 0, y: GROUND_Y, w: 740, h: 200 },
+      { x: 810, y: GROUND_Y - 55, w: 220, h: 255 },
+      { x: 1100, y: GROUND_Y - 115, w: 220, h: 315 },
+      { x: 1390, y: GROUND_Y - 55, w: 260, h: 255 },
+      { x: 1720, y: GROUND_Y, w: 1080, h: 200 },
+    ],
+    items: [
+      { x: 920, y: GROUND_Y - 100 },
+      { x: 1210, y: GROUND_Y - 160 },
+      { x: 1520, y: GROUND_Y - 100 },
+      { x: 2080, y: GROUND_Y - 50 },
+    ],
+    obstacles: [],
+    lantern: { x: 2520, y: GROUND_Y - 76, w: 44, h: 76 },
+    guideMode: "wisp",
+  },
+  {
+    id: 15,
+    levelName: "Level 3 · Sacred Shrine",
+    title: "Phase 15: Crystal Guardians",
+    completeTitle: "Guardians Outmaneuvered",
+    itemLabel: "Sacred Crystals",
+    itemType: "crystal",
+    requireAllItems: true,
+    platforms: [
+      { x: 0, y: GROUND_Y, w: 2800, h: 200 },
+      { x: 460, y: GROUND_Y - 95, w: 220, h: 20 },
+      { x: 1080, y: GROUND_Y - 120, w: 240, h: 20 },
+      { x: 1740, y: GROUND_Y - 95, w: 220, h: 20 },
+    ],
+    items: [
+      { x: 570, y: GROUND_Y - 140 },
+      { x: 860, y: GROUND_Y - 55 },
+      { x: 1200, y: GROUND_Y - 165 },
+      { x: 1560, y: GROUND_Y - 55 },
+      { x: 1850, y: GROUND_Y - 140 },
+    ],
+    shadows: [
+      { x: 540, y: GROUND_Y - 38, minX: 400, maxX: 940, speed: 2.3, dir: 1 },
+      { x: 1200, y: GROUND_Y - 38, minX: 1020, maxX: 1620, speed: 2.6, dir: -1 },
+      { x: 1880, y: GROUND_Y - 38, minX: 1700, maxX: 2240, speed: 2.8, dir: 1 },
+    ],
+    obstacles: [],
+    lantern: { x: 2540, y: GROUND_Y - 76, w: 44, h: 76 },
+    guideMode: "none",
+  },
+  {
+    id: 16,
+    levelName: "Level 3 · Sacred Shrine",
+    title: "Phase 16: Elemental Lights",
+    completeTitle: "Elements Harmonized",
+    itemLabel: "Forest Sparks",
+    itemType: "spark",
+    requireAllItems: false,
+    platforms: [
+      { x: 0, y: GROUND_Y, w: 2800, h: 200 },
+      { x: 420, y: GROUND_Y - 95, w: 180, h: 20 },
+      { x: 1040, y: GROUND_Y - 125, w: 180, h: 20 },
+      { x: 1660, y: GROUND_Y - 95, w: 180, h: 20 },
+    ],
+    items: [
+      { x: 510, y: GROUND_Y - 140 },
+      { x: 1130, y: GROUND_Y - 170 },
+      { x: 1750, y: GROUND_Y - 140 },
+    ],
+    symbols: [
+      { x: 260, y: GROUND_Y - 46, glyph: "🔥" },
+      { x: 510, y: GROUND_Y - 140, glyph: "💧" },
+      { x: 1130, y: GROUND_Y - 170, glyph: "🌿" },
+      { x: 1750, y: GROUND_Y - 140, glyph: "💨" },
+    ],
+    obstacles: [],
+    lantern: { x: 2520, y: GROUND_Y - 76, w: 44, h: 76 },
+    guideMode: "none",
+  },
+  {
+    id: 17,
+    levelName: "Level 3 · Sacred Shrine",
+    title: "Phase 17: Celestial Path",
+    completeTitle: "Celestial Path Crossed",
+    itemLabel: "Celestial Sparks",
+    itemType: "spark",
+    requireAllItems: false,
+    platforms: [
+      { x: 0, y: GROUND_Y, w: 520, h: 200 },
+      { x: 600, y: GROUND_Y - 60, w: 150, h: 20, celestialIndex: 0 },
+      { x: 840, y: GROUND_Y - 115, w: 150, h: 20, celestialIndex: 1 },
+      { x: 1080, y: GROUND_Y - 165, w: 150, h: 20, celestialIndex: 2 },
+      { x: 1320, y: GROUND_Y - 115, w: 150, h: 20, celestialIndex: 3 },
+      { x: 1560, y: GROUND_Y - 60, w: 150, h: 20, celestialIndex: 4 },
+      { x: 1800, y: GROUND_Y, w: 1000, h: 200 },
+    ],
+    items: [
+      { x: 675, y: GROUND_Y - 105 },
+      { x: 1155, y: GROUND_Y - 210 },
+      { x: 1635, y: GROUND_Y - 105 },
+    ],
+    obstacles: [],
+    lantern: { x: 2520, y: GROUND_Y - 76, w: 44, h: 76 },
+    guideMode: "none",
+  },
+  {
+    id: 18,
+    levelName: "Level 3 · Sacred Shrine",
+    title: "Phase 18: Guardian's Trial",
+    completeTitle: "Trial Completed in Time",
+    itemLabel: "Magical Energy",
+    itemType: "spark",
+    requireAllItems: true,
+    timeLimit: 45,
+    platforms: [
+      { x: 0, y: GROUND_Y, w: 2800, h: 200 },
+      { x: 560, y: GROUND_Y - 95, w: 180, h: 20 },
+      { x: 1220, y: GROUND_Y - 115, w: 180, h: 20 },
+      { x: 1880, y: GROUND_Y - 95, w: 180, h: 20 },
+    ],
+    items: [
+      { x: 650, y: GROUND_Y - 140 },
+      { x: 1310, y: GROUND_Y - 160 },
+      { x: 1970, y: GROUND_Y - 140 },
+    ],
+    movingVines: [
+      { x: 440, baseY: GROUND_Y - 125, range: 65, speed: 2.6, phase: 0 },
+      { x: 1040, baseY: GROUND_Y - 130, range: 70, speed: 2.8, phase: 1.4 },
+      { x: 1680, baseY: GROUND_Y - 125, range: 65, speed: 3.0, phase: 2.2 },
+    ],
+    shadows: [
+      { x: 820, y: GROUND_Y - 38, minX: 680, maxX: 980, speed: 2.5, dir: 1 },
+      { x: 1480, y: GROUND_Y - 38, minX: 1340, maxX: 1640, speed: 2.7, dir: -1 },
+    ],
+    obstacles: [],
+    lantern: { x: 2540, y: GROUND_Y - 76, w: 44, h: 76 },
+    guideMode: "none",
+  },
+  {
+    id: 19,
+    levelName: "Level 3 · Sacred Shrine",
+    title: "Phase 19: Sacred Alignment",
+    completeTitle: "Shrine Mechanism Activated",
+    itemLabel: "Forest Sparks",
+    itemType: "spark",
+    requireAllItems: false,
+    platforms: [
+      { x: 0, y: GROUND_Y, w: 2800, h: 200 },
+      { x: 420, y: GROUND_Y - 95, w: 180, h: 20 },
+      { x: 1080, y: GROUND_Y - 125, w: 180, h: 20 },
+      { x: 1740, y: GROUND_Y - 95, w: 180, h: 20 },
+    ],
+    items: [
+      { x: 510, y: GROUND_Y - 140 },
+      { x: 1170, y: GROUND_Y - 170 },
+      { x: 1830, y: GROUND_Y - 140 },
+    ],
+    stones: [
+      { x: 240, y: GROUND_Y - 46, order: 1 },
+      { x: 510, y: GROUND_Y - 141, order: 2 },
+      { x: 860, y: GROUND_Y - 46, order: 3 },
+      { x: 1170, y: GROUND_Y - 171, order: 4 },
+      { x: 1830, y: GROUND_Y - 141, order: 5 },
+    ],
+    obstacles: [],
+    lantern: { x: 2520, y: GROUND_Y - 76, w: 44, h: 76 },
+    guideMode: "none",
+  },
+  {
+    id: 20,
+    levelName: "Level 3 · Sacred Shrine",
+    title: "Phase 20: Shrine Awakening",
+    completeTitle: "The Ancient Shrine Awakens!",
+    itemLabel: "Sacred Crystals",
+    itemType: "crystal",
+    requireAllItems: true,
+    isFinalShrine: true,
+    platforms: [
+      { x: 0, y: GROUND_Y, w: 2800, h: 200 },
+      { x: 480, y: GROUND_Y - 95, w: 180, h: 20 },
+      { x: 1120, y: GROUND_Y - 135, w: 200, h: 20 },
+      { x: 1760, y: GROUND_Y - 95, w: 180, h: 20 },
+    ],
+    items: [
+      { x: 570, y: GROUND_Y - 140 },
+      { x: 880, y: GROUND_Y - 55 },
+      { x: 1220, y: GROUND_Y - 180 },
+      { x: 1540, y: GROUND_Y - 55 },
+      { x: 1850, y: GROUND_Y - 140 },
+    ],
+    shadows: [
+      { x: 820, y: GROUND_Y - 38, minX: 680, maxX: 1020, speed: 2.6, dir: 1 },
+      { x: 1520, y: GROUND_Y - 38, minX: 1360, maxX: 1680, speed: 2.8, dir: -1 },
+    ],
+    obstacles: [],
+    lantern: { x: 2520, y: GROUND_Y - 96, w: 54, h: 96, isGate: true },
+    guideMode: "wisp",
+  },
 ];
 
 // Active phase runtime data
@@ -407,6 +678,7 @@ let activeStones = [];
 let activeSymbols = [];
 let activeShadows = [];
 let activeMirrors = [];
+let activePhantom = null;
 let crystalActivated = false;
 let nextStoneOrder = 1;
 let stonesSolved = false;
@@ -474,7 +746,15 @@ function loadPhase(index) {
   hasMoved = false;
   hasJumped = false;
   phaseComplete = false;
+  phaseFailed = false;
+  invulnTimer = 0;
   hurtFlash = 0;
+  health = 3;
+  healthCountEl.textContent = health;
+  scoreCountEl.textContent = score;
+  phaseTimer = phase.timeLimit ? phase.timeLimit : 0;
+  timerCountEl.textContent = `${Math.ceil(phaseTimer)}s`;
+  victoryParticles = [];
 
   wisp = { x: 240, y: GROUND_Y - 90, waypointIndex: 0, trail: [] };
 
@@ -483,6 +763,7 @@ function loadPhase(index) {
   activeSymbols = (phase.symbols || []).map((s) => ({ ...s, activated: false }));
   activeShadows = (phase.shadows || []).map((s) => ({ ...s }));
   activeMirrors = (phase.mirrors || []).map((m) => ({ ...m }));
+  activePhantom = phase.phantom ? { x: phase.phantom.startX, y: GROUND_Y - 56, speed: phase.phantom.speed } : null;
   crystalActivated = !phase.targetCrystal;
   nextStoneOrder = 1;
   stonesSolved = activeStones.length === 0;
@@ -498,6 +779,21 @@ function loadPhase(index) {
   });
 
   completeOverlay.classList.remove("active");
+  loseOverlay.classList.remove("active");
+}
+
+function damagePlayer(reason) {
+  if (invulnTimer > 0 || phaseComplete || phaseFailed) return;
+  health = Math.max(0, health - 1);
+  healthCountEl.textContent = health;
+  invulnTimer = 1.1;
+  hurtFlash = 1;
+  player.vy = -7;
+  if (health <= 0) {
+    phaseFailed = true;
+    loseReasonEl.textContent = reason || "You ran out of health. Gather your strength and try again.";
+    loseOverlay.classList.add("active");
+  }
 }
 
 // UI Buttons
@@ -512,6 +808,15 @@ document.getElementById("btnRestart").addEventListener("click", () => {
 
 document.getElementById("btnReplay").addEventListener("click", () => {
   loadPhase(currentPhaseIndex);
+});
+
+document.getElementById("btnRetryLose").addEventListener("click", () => {
+  loadPhase(currentPhaseIndex);
+});
+
+document.getElementById("btnOpenMapFromLose").addEventListener("click", () => {
+  loseOverlay.classList.remove("active");
+  mapOverlay.classList.add("active");
 });
 
 btnNextPhase.addEventListener("click", () => {
@@ -559,9 +864,31 @@ function update() {
   time += 0.016;
   if (hurtFlash > 0) hurtFlash -= 0.05;
   if (stoneErrorFlash > 0) stoneErrorFlash -= 0.05;
-  if (!gameStarted || phaseComplete || mapOverlay.classList.contains("active")) return;
+  if (invulnTimer > 0) invulnTimer -= 0.016;
+
+  for (const vp of victoryParticles) {
+    vp.x += vp.vx;
+    vp.y += vp.vy;
+    vp.vy += 0.08;
+    vp.alpha *= 0.98;
+  }
+
+  if (!gameStarted || phaseComplete || phaseFailed || mapOverlay.classList.contains("active")) return;
 
   const phase = PHASES[currentPhaseIndex];
+  if (phase.timeLimit) {
+    phaseTimer -= 0.016;
+    timerCountEl.textContent = `${Math.max(0, Math.ceil(phaseTimer))}s`;
+    if (phaseTimer <= 0) {
+      phaseFailed = true;
+      loseReasonEl.textContent = "Time ran out before reaching the Ancient Lantern!";
+      loseOverlay.classList.add("active");
+      return;
+    }
+  } else {
+    phaseTimer += 0.016;
+    timerCountEl.textContent = `${Math.floor(phaseTimer)}s`;
+  }
 
   const moveLeft = keys["ArrowLeft"] || keys["KeyA"];
   const moveRight = keys["ArrowRight"] || keys["KeyD"];
@@ -740,6 +1067,8 @@ function update() {
       const dy = player.y + player.h / 2 - item.y;
       if (Math.hypot(dx, dy) < 34) {
         item.collected = true;
+        score += 100;
+        scoreCountEl.textContent = score;
       }
     }
     if (item.collected) collectedCount++;
@@ -779,9 +1108,24 @@ function update() {
     player.y + player.h > lantern.y
   ) {
     phaseComplete = true;
+    score += 250;
+    scoreCountEl.textContent = score;
+    if (phase.isFinalShrine) {
+      for (let i = 0; i < 80; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 2 + Math.random() * 6;
+        victoryParticles.push({
+          x: lantern.x + lantern.w / 2,
+          y: lantern.y + 30,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 2,
+          alpha: 1,
+        });
+      }
+    }
     completeEyebrowEl.textContent = `Phase ${phase.id} Complete`;
     completeHeadingEl.textContent = phase.completeTitle;
-    completeStatsEl.textContent = `You gathered ${collectedCount} of ${activeItems.length} ${phase.itemLabel} and reached the Ancient Lantern.`;
+    completeStatsEl.textContent = `You gathered ${collectedCount} of ${activeItems.length} ${phase.itemLabel} · Score: ${score}`;
     btnNextPhase.style.display = currentPhaseIndex < PHASES.length - 1 ? "inline-block" : "none";
     completeOverlay.classList.add("active");
   }
@@ -825,6 +1169,13 @@ function draw() {
       ctx.fillRect(p.x, p.y, p.w, p.h);
       ctx.fillStyle = "#4d352d";
       ctx.fillRect(p.x, p.y, p.w, 6);
+      continue;
+    }
+    if (p.celestialIndex !== undefined) {
+      const activeIdx = Math.floor(time * 1.4) % 5;
+      const isLit = p.celestialIndex === activeIdx;
+      ctx.fillStyle = isLit ? "rgba(110, 243, 214, 0.9)" : "rgba(15, 42, 46, 0.35)";
+      ctx.fillRect(p.x, p.y, p.w, p.h);
       continue;
     }
     ctx.fillStyle = p.hiddenRoute || p.unlockedByStones || p.revealedByLight ? "rgba(15, 42, 46, 0.85)" : "#0b1b1e";
@@ -1006,6 +1357,32 @@ function draw() {
     ctx.fillStyle = "#ff4d6d";
     const eyeX = sh.dir > 0 ? sh.x + 4 : sh.x - 10;
     ctx.fillRect(eyeX, sh.y + 12, 5, 5);
+  }
+
+  // Pursuing Phantom (Phase 12)
+  if (activePhantom) {
+    const pGlow = ctx.createRadialGradient(activePhantom.x, activePhantom.y + 24, 4, activePhantom.x, activePhantom.y + 24, 42);
+    pGlow.addColorStop(0, "rgba(190, 80, 255, 0.6)");
+    pGlow.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = pGlow;
+    ctx.beginPath();
+    ctx.arc(activePhantom.x, activePhantom.y + 24, 42, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#1c0b2b";
+    ctx.beginPath();
+    ctx.roundRect(activePhantom.x - 18, activePhantom.y, 36, 54, 14);
+    ctx.fill();
+    ctx.fillStyle = "#ff9ef5";
+    ctx.fillRect(activePhantom.x + 4, activePhantom.y + 14, 6, 6);
+  }
+
+  // Golden Victory Explosion Particles (Phase 20)
+  for (const vp of victoryParticles) {
+    ctx.fillStyle = `rgba(255, 212, 121, ${vp.alpha})`;
+    ctx.beginPath();
+    ctx.arc(vp.x, vp.y, 5, 0, Math.PI * 2);
+    ctx.fill();
   }
 
   // Mirror Reflection (Phase 10)
