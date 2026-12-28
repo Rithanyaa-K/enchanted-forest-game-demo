@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Enchanted Forest — Level 1: Whispering Woods</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-container">
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Top HUD -->
+    <header id="hud">
+      <div class="hud-left">
+        <span class="level-badge">Level 1 · Whispering Woods</span>
+        <h1 class="phase-title">Phase 1: First Spark</h1>
+      </div>
+      <div class="hud-right">
+        <div class="spark-counter" title="Forest Sparks Collected">
+          <span class="spark-dot"></span>
+          <span id="sparkCount">0</span> / <span id="sparkTotal">5</span>
+        </div>
+        <button id="btnMap" class="hud-btn" title="View 3 Levels & 20 Phases">Phases</button>
+        <button id="btnRestart" class="hud-btn" title="Restart Phase">Restart</button>
+      </div>
+    </header>
+
+    <!-- Title / Start Overlay -->
+    <div id="startOverlay" class="overlay active">
+      <div class="overlay-card">
+        <p class="eyebrow">3 Levels · 20 Unique Phases</p>
+        <h2>Enchanted Forest</h2>
+        <p class="subtitle">Level 1 – Whispering Woods · Phase 1: First Spark</p>
+        <p class="desc">
+          Awaken in the twilight canopy. Learn to move, leap across mossy roots,
+          and follow your first magical light through the Whispering Woods.
+        </p>
+        <button id="btnStart" class="primary-btn">Enter the Woods</button>
+      </div>
+    </div>
+
+    <!-- Phase Complete Overlay -->
+    <div id="completeOverlay" class="overlay">
+      <div class="overlay-card">
+        <p class="eyebrow">Phase 1 Complete</p>
+        <h2>First Spark Awakened</h2>
+        <p class="desc" id="completeStats">You followed the magical light to the Ancient Lantern.</p>
+        <div class="overlay-actions">
+          <button id="btnReplay" class="primary-btn">Play Again</button>
+          <button id="btnOpenMapFromComplete" class="secondary-btn">View All 20 Phases</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3 Levels / 20 Phases Roadmap Modal -->
+    <div id="mapOverlay" class="overlay">
+      <div class="overlay-card map-card">
+        <div class="map-header">
+          <div>
+            <p class="eyebrow">Enchanted Forest</p>
+            <h2>3 Levels · 20 Unique Phases</h2>
+          </div>
+          <button id="btnCloseMap" class="hud-btn">Close</button>
+        </div>
+        <div class="levels-grid">
+          <div class="level-col">
+            <h3>Level 1 – Whispering Woods</h3>
+            <p class="level-range">Phases 1–6</p>
+            <ul>
+              <li class="unlocked active">1. First Spark <span>Playable</span></li>
+              <li class="locked">2. Mossy Stepping Stones</li>
+              <li class="locked">3. Canopy Whispers</li>
+              <li class="locked">4. Glowcap Hollow</li>
+              <li class="locked">5. Stream of Echoes</li>
+              <li class="locked">6. Elder Oak Gate</li>
+            </ul>
+          </div>
+          <div class="level-col">
+            <h3>Level 2 – Bioluminescent Marsh</h3>
+            <p class="level-range">Phases 7–13</p>
+            <ul>
+              <li class="locked">7. Lantern Reeds</li>
+              <li class="locked">8. Sunken Causeway</li>
+              <li class="locked">9. Mistweaver's Crossing</li>
+              <li class="locked">10. Floating Lily Pads</li>
+              <li class="locked">11. Will-o'-the-Wisp</li>
+              <li class="locked">12. Mire of Mirrors</li>
+              <li class="locked">13. Marsh Shrine</li>
+            </ul>
+          </div>
+          <div class="level-col">
+            <h3>Level 3 – Starlight Canopy</h3>
+            <p class="level-range">Phases 14–20</p>
+            <ul>
+              <li class="locked">14. Ascending Boughs</li>
+              <li class="locked">15. Windborne Spores</li>
+              <li class="locked">16. Astral Bridges</li>
+              <li class="locked">17.Moonpetal Spire</li>
+              <li class="locked">18. Eclipse Ridge</li>
+              <li class="locked">19. Heart of the Canopy</li>
+              <li class="locked">20. Crown of First Light</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
+
